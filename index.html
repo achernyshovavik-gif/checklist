@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Чек-лист новинок — UniSprit & LovenHeart</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f1;--surface:#fff;--surface2:#f9f8f5;
+  --border:#e2e0da;--border2:#d0cec8;
+  --text:#1a1918;--text2:#6b6560;--text3:#9e9890;
+  --accent:#d4533a;--accent-bg:#fdf0ed;
+  --green:#2d7d4f;--green-bg:#eaf5ef;
+  --amber:#b07820;--amber-bg:#fef8ec;
+  --red:#b03030;--red-bg:#fdf0f0;
+  --prep:#0f3460;--photo:#533483;--pub:#1b4f72;--test:#8b2020;--anal:#1a6b4a;
+  --r:8px;--r2:12px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+/* header */
+.site-header{background:var(--text);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:100}
+.logo{font-size:15px;font-weight:600;letter-spacing:.3px}
+.logo span{color:#e8856b}
+.brand-tabs{display:flex;gap:6px}
+.brand-tab{padding:6px 16px;border-radius:20px;border:1.5px solid rgba(255,255,255,.25);color:rgba(255,255,255,.7);font-size:13px;font-weight:500;cursor:pointer;background:transparent;transition:all .15s}
+.brand-tab.active{background:#fff;color:var(--text);border-color:#fff}
+.header-actions{display:flex;gap:8px}
+.btn{padding:7px 14px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;cursor:pointer;font-weight:500;display:flex;align-items:center;gap:5px;transition:all .12s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#c0442c}
+/* toolbar */
+.toolbar{padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search-wrap{position:relative;flex:1;min-width:160px;max-width:280px}
+.search-wrap svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+.search-wrap input{width:100%;padding:7px 10px 7px 32px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;background:var(--surface2);color:var(--text)}
+.search-wrap input:focus{outline:none;border-color:var(--accent)}
+select.filter{padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;background:var(--surface2);color:var(--text);cursor:pointer}
+select.filter:focus{outline:none;border-color:var(--accent)}
+.filter-tag{padding:5px 12px;border-radius:20px;border:1px solid var(--border);font-size:12px;cursor:pointer;background:var(--surface);color:var(--text2);transition:all .12s;white-space:nowrap}
+.filter-tag.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* stats */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border)}
+.stat-card{background:var(--surface);padding:14px 20px}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.stat-num{font-size:24px;font-weight:600}
+.stat-num.g{color:var(--green)}.stat-num.a{color:var(--amber)}.stat-num.r{color:var(--red)}
+/* table */
+.table-container{overflow-x:auto;padding:0}
+table{width:100%;border-collapse:collapse;min-width:1100px}
+thead tr.grp-row th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:6px 8px;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.15)}
+.th-prep{background:var(--prep)}.th-photo{background:var(--photo)}.th-pub{background:var(--pub)}.th-test{background:var(--test)}.th-anal{background:var(--anal)}
+.th-fixed{background:#1a1918}
+thead tr.col-row th{font-size:10px;font-weight:600;padding:6px 5px;text-align:center;border:1px solid var(--border2);color:#fff;vertical-align:bottom;line-height:1.3}
+.th-c-prep{background:#1a3a5e}.th-c-photo{background:#4a2d78}.th-c-pub{background:#1a4566}.th-c-test{background:#7a1c1c}.th-c-anal{background:#156040}.th-c-fix{background:#2a2826}
+tbody tr{border-bottom:1px solid var(--border);transition:background .08s}
+tbody tr:hover{background:var(--surface2)}
+tbody tr.row-done{background:#edf9f2}
+tbody tr.row-done:hover{background:#dff4ea}
+tbody tr.row-partial{background:#fdf8ee}
+tbody tr.row-partial:hover{background:#faf1dd}
+tbody tr.row-none{background:#fdf3f2}
+tbody tr.row-none:hover{background:#faeae9}
+td{padding:6px 7px;border-right:1px solid var(--border);vertical-align:middle}
+.td-cat{color:var(--text2);font-size:11px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.td-art{font-weight:600;font-size:12px;white-space:nowrap}
+.td-wb{font-size:11px;color:var(--text3);white-space:nowrap}
+.td-mgr{font-size:11px;white-space:nowrap}
+.td-check{text-align:center;cursor:pointer;user-select:none;font-size:14px;transition:transform .1s}
+.td-check:hover{transform:scale(1.2)}
+.check-yes{color:var(--green)}
+.check-no{color:var(--border2);font-size:10px}
+.td-anal{font-size:10px;color:var(--text2);max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.td-anal:hover{white-space:normal;background:var(--surface);position:relative;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.prog-wrap{min-width:70px;text-align:center}
+.prog-num{font-size:11px;font-weight:700;margin-bottom:3px}
+.prog-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width .3s}
+/* edit modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--r2);padding:24px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text);background:var(--surface2);font-family:inherit}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent)}
+.form-group textarea{resize:vertical;min-height:60px}
+.steps-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.step-item{display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2)}
+.step-item.checked{background:var(--green-bg);border-color:#9dd5b5}
+.step-item input[type=checkbox]{accent-color:var(--green);width:14px;height:14px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+/* add modal */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:12px 18px;border-radius:var(--r);font-size:13px;font-weight:500;z-index:300;transform:translateY(80px);opacity:0;transition:all .25s;pointer-events:none}
+.toast.show{transform:none;opacity:1}
+/* empty */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty-state svg{margin-bottom:12px;opacity:.4}
+/* row actions */
+.td-actions{text-align:center;white-space:nowrap}
+.row-btn{background:none;border:none;cursor:pointer;padding:3px 5px;border-radius:4px;color:var(--text3);font-size:14px;transition:all .1s}
+.row-btn:hover{background:var(--surface2);color:var(--text)}
+.row-btn.del:hover{color:var(--red);background:var(--red-bg)}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">Чек-лист новинок <span>WB</span></div>
+  <div class="brand-tabs">
+    <button class="brand-tab active" onclick="switchBrand('LH')" id="tab-LH">LH — LovenHeart</button>
+    <button class="brand-tab" onclick="switchBrand('US')" id="tab-US">US — UniSprit</button>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-primary" onclick="openAddModal()">+ Добавить артикул</button>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search" placeholder="Артикул, категория..." oninput="applyFilters()">
+  </div>
+  <select class="filter" id="fMgr" onchange="applyFilters()"><option value="">Все менеджеры</option></select>
+  <select class="filter" id="fCat" onchange="applyFilters()"><option value="">Все категории</option></select>
+  <button class="filter-tag" id="ft-all" onclick="setStatusFilter('')">Все</button>
+  <button class="filter-tag" id="ft-done" onclick="setStatusFilter('done')">✅ Завершено</button>
+  <button class="filter-tag" id="ft-partial" onclick="setStatusFilter('partial')">🔄 В работе</button>
+  <button class="filter-tag" id="ft-none" onclick="setStatusFilter('none')">⏳ Не начато</button>
+</div>
+
+<div class="stats-bar" id="stats-bar"></div>
+<div class="table-container"><table id="main-table"></table></div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3 id="modal-title">Редактировать артикул</h3>
+    <div class="form-group"><label>Категория</label><input id="e-cat" type="text"></div>
+    <div class="form-group"><label>Артикул поставщика</label><input id="e-art" type="text"></div>
+    <div class="form-group"><label>Артикул ВБ</label><input id="e-wb" type="text"></div>
+    <div class="form-group"><label>Менеджер</label><input id="e-mgr" type="text"></div>
+    <div class="form-group">
+      <label>Шаги</label>
+      <div class="steps-grid" id="e-steps"></div>
+    </div>
+    <div class="form-group"><label>CTR</label><input id="e-ctr" type="text"></div>
+    <div class="form-group"><label>Конверсии 7 дн.</label><textarea id="e-conv7"></textarea></div>
+    <div class="form-group"><label>Конверсии 14 дн.</label><textarea id="e-conv14"></textarea></div>
+    <div class="form-group"><label>ДРР</label><input id="e-drr" type="text"></div>
+    <div class="form-group"><label>Выкуп %</label><input id="e-vykup" type="text"></div>
+    <div class="form-group"><label>Повторяем?</label><input id="e-repeat" type="text"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('editModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h3>Новый артикул</h3>
+    <div class="form-group"><label>Категория</label><input id="a-cat" type="text"></div>
+    <div class="form-group"><label>Артикул поставщика *</label><input id="a-art" type="text"></div>
+    <div class="form-group"><label>Артикул ВБ</label><input id="a-wb" type="text"></div>
+    <div class="form-group"><label>Менеджер</label><input id="a-mgr" type="text"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('addModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveAdd()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LH_STEPS=[
+  {s:"Согласована",g:"prep"},{s:"Карточка создана",g:"prep"},{s:"Исходники получены",g:"prep"},
+  {s:"Задача дизайнеру",g:"photo"},{s:"ИИ фото готово",g:"photo"},{s:"Артикул на фото",g:"photo"},
+  {s:"Отзыв 1 заказан",g:"pub"},{s:"Фото первичные",g:"pub"},{s:"Фото с ретушью",g:"pub"},{s:"РК запущена",g:"pub"},
+  {s:"ГФ без инфогр.",g:"test"},{s:"ТЗ 3 варианта",g:"test"},{s:"Размерная сетка",g:"test"},{s:"ГФ с инфогр.",g:"test"},{s:"Листинг создан",g:"test"}
+];
+const US_STEPS=[
+  {s:"Согласована",g:"prep"},{s:"Карточка создана",g:"prep"},{s:"Блок от акций",g:"prep"},{s:"Исходники получены",g:"prep"},
+  {s:"Задача дизайнеру",g:"photo"},{s:"ИИ фото готово",g:"photo"},{s:"Артикул на фото",g:"photo"},
+  {s:"Фото первичные",g:"pub"},{s:"Фото с ретушью",g:"pub"},{s:"Отзыв 1 заказан",g:"pub"},{s:"РК запущена",g:"pub"},{s:"Размерная сетка",g:"pub"},
+  {s:"ГФ без инфогр.",g:"test"},{s:"ТЗ 3 варианта",g:"test"},{s:"ГФ с инфогр.",g:"test"},{s:"Листинг создан",g:"test"}
+];
+const GRP_LABEL={prep:"Подготовка",photo:"Фото / Дизайн",pub:"Публикация",test:"Тест ГФ",anal:"Аналитика"};
+
+const ORIG_LH=JSON.parse('[{"cat":"","art":"NILPNK","wb":"1067202642","mgr":"Алёна","checks":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"","art":"NILBLU","wb":"1067198557","mgr":"Алёна","checks":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм мужской","art":"AEXGRN","wb":"","mgr":"Алёна","checks":[1,0,1,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм мужской","art":"KENIVR","wb":"","mgr":"Алёна","checks":[1,0,1,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм мужской","art":"TMYTRT","wb":"","mgr":"Алёна","checks":[1,0,1,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"MDMBLK","wb":"776078327","mgr":"Алёна","checks":[1,0,1,1,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"MDZPNK","wb":"776086345","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"MDZWHT","wb":"776092023","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"AMZBRN","wb":"756263374","mgr":"Алёна","checks":[1,0,1,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"AMZIVR","wb":"756266255","mgr":"Алёна","checks":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"BLTYEL","wb":"754634070","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Жилеты","art":"HAVBRN","wb":"756293397","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"LIBBLU","wb":"756325033","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"MICPNK","wb":"756339189","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кардиган","art":"NILWHT","wb":"754612195","mgr":"Алёна","checks":[1,1,1,1,1,0,1,1,1,1,0,0,0,0,0],"ctr":"2.03","conv7":"CTR 15.20 CR 2.67","conv14":"CTR 16.81 CR 3.01","drr":"39.73","vykup":"43%","repeat":"да"},{"cat":"Кардиган","art":"NILIVR","wb":"754608881","mgr":"Алёна","checks":[1,1,1,1,1,0,1,1,1,1,0,0,0,0,0],"ctr":"2.42","conv7":"CTR 12.83 CR 1.35","conv14":"CTR 15.09 CR 1.84","drr":"39.42","vykup":"36%","repeat":"да"},{"cat":"Платье","art":"NOVIVR","wb":"756343970","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"PRSBRN","wb":"756352002","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"PRSWHT","wb":"756358207","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"RUNIVR","wb":"756367934","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Футболка-поло","art":"TNSWHT","wb":"756377917","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"VRTMLK","wb":"756254163","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"LUCORG","wb":"756382456","mgr":"Алёна","checks":[1,1,1,1,1,0,1,1,1,1,0,0,0,0,0],"ctr":"3.03","conv7":"CTR 4.21 CR 4.73","conv14":"CTR 5.18 CR 4.25","drr":"17.85","vykup":"13%","repeat":"нет, ждём"},{"cat":"Кардиган","art":"DYNRED","wb":"756870261","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кардиган","art":"OPHIVR","wb":"756395709","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кардиган","art":"ORNBRN","wb":"756398836","mgr":"Алёна","checks":[1,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кардиган","art":"GERBRN","wb":"760715142","mgr":"Алёна","checks":[0,0,1,1,1,0,1,1,1,1,0,0,0,0,0],"ctr":"1.96","conv7":"CTR 13.71 CR 0.86","conv14":"CTR 12.63 CR 2.42","drr":"100","vykup":"32%","repeat":"нет, ждём"},{"cat":"Кардиган","art":"GERMLK","wb":"760715141","mgr":"Алёна","checks":[0,0,1,1,1,0,1,1,1,1,0,0,0,0,0],"ctr":"1.81","conv7":"CTR 16.95 CR 1.32","conv14":"CTR 15.82 CR 2.13","drr":"61.71","vykup":"25%","repeat":"нет, ждём"},{"cat":"Костюм с шортами","art":"SCABLU","wb":"756131631","mgr":"Ирина","checks":[1,1,1,0,0,0,0,1,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм с шортами","art":"SCAPNK","wb":"756131632","mgr":"Ирина","checks":[1,1,1,0,0,0,0,1,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"","art":"STLBLU","wb":"1055719830","mgr":"Ирина","checks":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"LOUWHT","wb":"776113366","mgr":"Ирина","checks":[0,1,1,1,0,0,1,0,0,1,0,1,0,0,0],"ctr":"0.036","conv7":"","conv14":"","drr":"0.536","vykup":"","repeat":""},{"cat":"Костюм","art":"SLNBRN","wb":"776118188","mgr":"Ирина","checks":[0,1,1,1,0,0,1,0,0,1,0,1,0,0,0],"ctr":"0.037","conv7":"","conv14":"","drr":"0.286","vykup":"","repeat":""},{"cat":"Костюм","art":"KNTGRY","wb":"776123668","mgr":"Ирина","checks":[0,1,1,0,0,0,1,0,0,1,0,1,0,0,0],"ctr":"0.038","conv7":"","conv14":"","drr":"0.17","vykup":"","repeat":""},{"cat":"Костюм","art":"TRUBLU","wb":"776129625","mgr":"Ирина","checks":[0,1,1,1,0,0,1,0,0,0,0,1,0,0,0],"ctr":"0.042","conv7":"","conv14":"","drr":"0.394","vykup":"","repeat":""},{"cat":"Костюм","art":"DZNBLU","wb":"776145828","mgr":"Ирина","checks":[0,1,1,1,0,0,1,0,0,0,0,1,0,0,0],"ctr":"0.04","conv7":"","conv14":"","drr":"0.422","vykup":"","repeat":""},{"cat":"Костюм","art":"GAGBRN","wb":"776163435","mgr":"Ирина","checks":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"MDSBRN","wb":"776171274","mgr":"Ирина","checks":[0,1,1,1,1,0,1,0,0,1,0,1,0,0,0],"ctr":"0.051","conv7":"","conv14":"","drr":"0.249","vykup":"","repeat":""},{"cat":"Джинсы","art":"MORMLK","wb":"758704800","mgr":"Ирина","checks":[0,1,1,0,1,0,1,0,0,1,0,1,0,0,0],"ctr":"0.034","conv7":"","conv14":"","drr":"0.066","vykup":"","repeat":""},{"cat":"Джинсы рваные","art":"COCWHT","wb":"758704797","mgr":"Ирина","checks":[0,1,1,0,1,0,1,0,0,1,0,1,0,0,0],"ctr":"0.03","conv7":"","conv14":"","drr":"0.101","vykup":"","repeat":""},{"cat":"Джинсы клеш","art":"FLDMLK","wb":"758704798","mgr":"Ирина","checks":[0,1,1,0,1,0,1,0,0,1,0,1,0,0,0],"ctr":"0.042","conv7":"","conv14":"","drr":"0.043","vykup":"","repeat":""},{"cat":"Джинсы","art":"TSLBLU","wb":"758704799","mgr":"Ирина","checks":[0,1,1,0,0,0,1,0,0,0,0,1,0,0,0],"ctr":"0.024","conv7":"","conv14":"","drr":"0.776","vykup":"","repeat":""},{"cat":"Джинсы","art":"TMMDBL","wb":"758728748","mgr":"Ирина","checks":[0,1,1,1,1,0,1,0,0,1,0,1,0,0,0],"ctr":"0.023","conv7":"","conv14":"","drr":"0.13","vykup":"","repeat":""},{"cat":"Джинсы","art":"MMFDBL","wb":"758704795","mgr":"Ирина","checks":[0,1,1,0,0,0,1,0,0,1,0,1,0,0,0],"ctr":"0.038","conv7":"","conv14":"","drr":"0.168","vykup":"","repeat":""},{"cat":"Джинсы клеш","art":"FLRDBL","wb":"758704796","mgr":"Ирина","checks":[0,1,1,0,1,0,1,0,0,1,0,1,0,0,0],"ctr":"0.037","conv7":"","conv14":"","drr":"0.069","vykup":"","repeat":""},{"cat":"Джинсы","art":"AANDBL","wb":"756066838","mgr":"Ирина","checks":[0,1,1,1,1,0,1,0,1,1,0,0,1,0,0],"ctr":"","conv7":"CTR 14 CR 2.9","conv14":"CTR 13.4 CR 3.13","drr":"7д 13.6","vykup":"9%","repeat":"ждём выкуп"},{"cat":"Брюки","art":"BDADBL","wb":"756016882","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"4.0","conv7":"CTR 5.4 CR 6.4","conv14":"","drr":"7д 10.3","vykup":"","repeat":"нет"},{"cat":"Куртка","art":"BRTDBL","wb":"756005864","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"2.5","conv7":"CTR 7 CR 2.24","conv14":"","drr":"7д 63","vykup":"","repeat":"нет"},{"cat":"Костюм брючный","art":"DASLBL","wb":"756118531","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"3.0","conv7":"CTR 11.4 CR 1.92","conv14":"","drr":"7д 18.5","vykup":"","repeat":"нет"},{"cat":"Костюм брючный","art":"MAJLBL","wb":"756118532","mgr":"Ирина","checks":[0,1,1,1,1,0,1,0,0,1,0,0,0,0,0],"ctr":"0.029","conv7":"","conv14":"","drr":"0.516","vykup":"","repeat":""},{"cat":"Костюм брючный","art":"MAJWHT","wb":"756118533","mgr":"Ирина","checks":[0,1,1,1,1,0,1,0,0,1,0,0,0,0,0],"ctr":"0.03","conv7":"","conv14":"","drr":"2.927","vykup":"","repeat":""},{"cat":"Костюм брючный","art":"NANMNT","wb":"756118540","mgr":"Ирина","checks":[0,1,1,1,1,0,1,0,0,1,0,0,0,0,0],"ctr":"0.047","conv7":"","conv14":"","drr":"0.177","vykup":"","repeat":""},{"cat":"Костюм брючный","art":"STLPIS","wb":"756288930","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"3.5","conv7":"CTR 14 CR 3.41","conv14":"","drr":"7д 32.6","vykup":"","repeat":"ждём"},{"cat":"Костюм брючный","art":"STLPNK","wb":"756288929","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"4.5","conv7":"CTR 10.6 CR 3","conv14":"","drr":"7д 26.3","vykup":"","repeat":"ждём"},{"cat":"Костюм брючный","art":"KNGDBL","wb":"756118536","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"3.22","conv7":"CTR 5.92 CR 0.99","conv14":"CTR 6 CR 1.21","drr":"44.7","vykup":"67%","repeat":"НЕТ"},{"cat":"Костюм брючный","art":"LUZLBL","wb":"756118537","mgr":"Ирина","checks":[0,1,1,1,1,0,1,0,0,1,0,0,1,0,0],"ctr":"0.041","conv7":"","conv14":"","drr":"0.197","vykup":"","repeat":""},{"cat":"Костюм брючный","art":"LUZRED","wb":"756118538","mgr":"Ирина","checks":[0,1,1,1,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм брючный","art":"MLVBGE","wb":"756118539","mgr":"Ирина","checks":[0,1,1,1,1,0,1,0,0,1,0,0,1,0,0],"ctr":"0.039","conv7":"","conv14":"","drr":"0.13","vykup":"","repeat":""},{"cat":"Костюм с юбкой","art":"FNABRN","wb":"756141440","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"0.026","conv7":"","conv14":"","drr":"0.658","vykup":"","repeat":""},{"cat":"Костюм с юбкой","art":"FNACHO","wb":"756141441","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"3.1","conv7":"CTR 8 CR 2.03","conv14":"CTR 9 CR 2.22","drr":"26","vykup":"57%","repeat":"ждём"},{"cat":"Костюм с юбкой","art":"FNAPNK","wb":"756141442","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"2.8","conv7":"CTR 8 CR 1.65","conv14":"CTR 8 CR 1.51","drr":"33","vykup":"9%","repeat":"НЕТ"},{"cat":"Костюм с юбкой","art":"FNAWHT","wb":"756141443","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"4.5","conv7":"CTR 9 CR 1.63","conv14":"CTR 9 CR 1.88","drr":"36","vykup":"30%","repeat":"НЕТ"},{"cat":"Костюм с юбкой","art":"PAUBLU","wb":"756141444","mgr":"Ирина","checks":[0,1,1,1,1,0,1,0,0,1,0,0,1,0,0],"ctr":"0.015","conv7":"","conv14":"","drr":"0.359","vykup":"","repeat":""},{"cat":"Костюм с шортами","art":"GAAPNK","wb":"831551181","mgr":"Ирина","checks":[0,1,1,1,0,0,1,0,0,1,0,1,1,0,0],"ctr":"0.024","conv7":"","conv14":"","drr":"0.456","vykup":"","repeat":""},{"cat":"Костюм с шортами","art":"TWNBRN","wb":"756131633","mgr":"Ирина","checks":[0,1,1,1,1,0,1,0,0,1,0,0,0,0,0],"ctr":"0.021","conv7":"","conv14":"","drr":"0.315","vykup":"","repeat":""},{"cat":"Костюм с шортами","art":"MEMBUT","wb":"864712840","mgr":"Ирина","checks":[0,1,1,0,0,0,1,0,0,1,0,0,1,0,0],"ctr":"0.042","conv7":"","conv14":"","drr":"0.299","vykup":"","repeat":""},{"cat":"Костюм с шортами","art":"IVABLK","wb":"756131634","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"2.84","conv7":"CTR 9.75 CR 14.15","conv14":"CTR 10 CR 2.29","drr":"12.3","vykup":"33%","repeat":"ДА?"},{"cat":"Костюм с шортами","art":"IVABRN","wb":"756131635","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"2.85","conv7":"CTR 9.52 CR 1","conv14":"CTR 11 CR 1.23","drr":"33.7","vykup":"44%","repeat":"НЕТ"},{"cat":"Костюм с шортами","art":"MRLMLK","wb":"756131636","mgr":"Ирина","checks":[0,1,1,1,0,0,0,0,0,1,0,0,1,0,0],"ctr":"0.025","conv7":"","conv14":"","drr":"0.159","vykup":"","repeat":""},{"cat":"Костюм с шортами","art":"UDTPNK","wb":"756131637","mgr":"Ирина","checks":[0,1,1,1,1,0,1,1,1,1,0,0,1,0,0],"ctr":"2.0","conv7":"CTR 12 CR 2.15","conv14":"CTR 12 CR 2.1","drr":"12","vykup":"28%","repeat":"скорее НЕТ"},{"cat":"Костюм","art":"GODGRY","wb":"684924972","mgr":"Ирина","checks":[1,1,0,0,0,1,0,1,1,1,1,0,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"KIRBEG","wb":"494641844","mgr":"Ирина","checks":[1,1,0,0,0,1,1,1,1,1,0,0,1,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"ULIGRY","wb":"494641843","mgr":"Ирина","checks":[1,1,0,0,0,1,1,1,1,1,0,1,1,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"ULIBGE","wb":"494641842","mgr":"Ирина","checks":[1,1,0,0,0,1,1,1,1,1,0,1,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"TOWBLK","wb":"505384914","mgr":"Ирина","checks":[1,1,0,0,0,1,1,1,1,1,0,0,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"MIMBLU","wb":"494615701","mgr":"Ирина","checks":[1,1,0,0,0,1,0,1,1,1,0,1,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"MADBRN","wb":"574486723","mgr":"Ирина","checks":[1,1,0,0,0,1,0,1,1,1,0,1,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"MADKHK","wb":"574482855","mgr":"Ирина","checks":[1,1,0,0,0,1,0,1,1,1,0,1,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"UNOGRY","wb":"494668194","mgr":"Алёна","checks":[1,1,0,0,0,1,1,1,1,1,1,1,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"RADBLK","wb":"494668192","mgr":"Алёна","checks":[1,1,0,0,0,1,1,1,1,1,1,0,1,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"PEPBLK","wb":"494668187","mgr":"Алёна","checks":[1,1,0,0,0,1,1,1,1,1,1,0,1,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"PEPMLK","wb":"494668186","mgr":"Алёна","checks":[1,1,0,0,0,1,1,1,1,1,1,0,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"GSTWHT","wb":"494668188","mgr":"Алёна","checks":[1,1,0,0,0,1,1,1,1,1,1,0,1,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"GSTBLK","wb":"494668189","mgr":"Алёна","checks":[1,1,0,0,0,1,1,1,1,1,1,0,1,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платье","art":"SAMBLK","wb":"505383214","mgr":"Алёна","checks":[1,1,0,0,0,1,1,1,1,1,1,0,1,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кофты","art":"AHAPNK","wb":"494649205","mgr":"Алёна","checks":[1,1,0,0,0,1,1,1,1,1,1,1,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кофты","art":"AHAWHT","wb":"494649206","mgr":"Алёна","checks":[1,1,0,0,0,1,1,1,1,1,1,1,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кофты","art":"LEYRED","wb":"601176305","mgr":"Алёна","checks":[1,1,0,0,0,1,0,1,1,1,1,0,1,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кофты","art":"LEYBEG","wb":"601178418","mgr":"Алёна","checks":[1,1,0,0,0,1,0,1,1,1,1,0,1,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кофты","art":"MOSSND","wb":"601013147","mgr":"Алёна","checks":[1,1,0,0,0,1,0,1,1,1,1,0,1,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""}]');
+const ORIG_US=JSON.parse('[{"cat":"Костюм спортивный","art":"EVIBRN","wb":"566150709","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"ctr":"6%","conv7":"","conv14":"CTR 5.9 CR 5.38","drr":"6%","vykup":"9%","repeat":"нет"},{"cat":"Костюм","art":"FLOPIS","wb":"719925004","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"FLOBEG","wb":"721040353","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"FLOBRN","wb":"721064938","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"SRLBRN","wb":"706224075","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"3.1%","conv7":"CTR 10.4 CR 2.3","conv14":"CTR 12.5 CR 2.6","drr":"5%","vykup":"12%","repeat":"нет"},{"cat":"Костюм","art":"SRLMLK","wb":"706214220","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"3.7%","conv7":"CTR 9.7 CR 2.6","conv14":"CTR 10.9 CR 2.7","drr":"3%","vykup":"19%","repeat":"?"},{"cat":"Костюм","art":"IRNWHT","wb":"721106674","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],"ctr":"6.28%","conv7":"CTR 18.8 CR 5.4","conv14":"CTR 19.1 CR 5.5","drr":"2%","vykup":"11%","repeat":""},{"cat":"Костюм","art":"KAZBGE","wb":"721123097","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"VIGWHT","wb":"721136551","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"7%","conv7":"CTR 18.2 CR 3.0","conv14":"CTR 15.0 CR 3.92","drr":"3%","vykup":"31%","repeat":"да"},{"cat":"Костюм","art":"DOLWHT","wb":"721147621","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0],"ctr":"4%","conv7":"CTR 11.1 CR 1.6","conv14":"CTR 12.7 CR 1.6","drr":"12%","vykup":"22%","repeat":"нет"},{"cat":"Костюм","art":"ZOSZBR","wb":"721218084","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"ZOSIND","wb":"746447596","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"ZOSBRN","wb":"746425691","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"3%","conv7":"CTR 30.4 CR 1","conv14":"CTR 17.3 CR 1.9","drr":"3%","vykup":"28%","repeat":""},{"cat":"Костюм","art":"KLNMULT","wb":"721238043","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"VARBLU","wb":"752052189","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"PLAMLK","wb":"749555255","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"GRJPNK","wb":"721085775","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"1.23%","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"GRJBGE","wb":"746291531","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"1%","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"GRJBRN","wb":"746299040","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"1%","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"KPPBRN","wb":"760309352","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"FILMULT","wb":"760795460","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"ASIPNK","wb":"760422804","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"CRIPNK","wb":"760745135","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"WOWBLU","wb":"771265757","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"VNLBUT","wb":"769077516","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"NRMBRN","wb":"768676871","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"TIABLU","wb":"771115464","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"BTFLBR","wb":"768651570","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"AVRMLK","wb":"768781065","mgr":"Надежда","checks":[1,1,1,1,1,0,0,1,0,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"GLXLBR","wb":"768735061","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"AMYWHT","wb":"768693255","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Костюм","art":"MAY","wb":"936665428","mgr":"Надежда","checks":[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Комбинезоны","art":"JULGRY","wb":"518697346","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Комбинезоны","art":"JULBLU","wb":"708623849","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Жилеты","art":"VSTBRN","wb":"534644534","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Жилеты","art":"BRNBLK","wb":"489593269","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Жилеты","art":"BRNWHT","wb":"489576252","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Жилеты","art":"MILBRG","wb":"709986829","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Жилеты","art":"MILWHT","wb":"709941844","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"6.0","conv7":"CTR 4.11 CR 3.4","conv14":"CTR 8.94 CR 6.1","drr":"3%","vykup":"29%","repeat":"да"},{"cat":"Платья","art":"LUSBLK","wb":"496460132","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"VTTBRN","wb":"712177564","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0],"ctr":"4-5","conv7":"CTR 4.12 CR 3.8","conv14":"CTR 8.7 CR 4.5","drr":"8%","vykup":"19%","repeat":"нет"},{"cat":"Платья","art":"VTTMLK","wb":"712186961","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0],"ctr":"3.0","conv7":"CTR 3.3 CR 3.7","conv14":"CTR 4.0 CR 3.5","drr":"20%","vykup":"10%","repeat":"нет"},{"cat":"Платья","art":"PANPNK","wb":"748914917","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"RIVWHT","wb":"749081739","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"LARBRN","wb":"712086687","mgr":"Надежда","checks":[1,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"MOZPNK","wb":"749016942","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Куртки","art":"VVNBRN","wb":"718274621","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Брюки","art":"PANDKNY","wb":"586820761","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Брюки","art":"BERBRN","wb":"758446630","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"BBLBRN","wb":"721285059","mgr":"Надежда","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"4.0","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кофты","art":"TASWHT","wb":"489538867","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кофты","art":"TASBRN","wb":"489550863","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кофты","art":"TOMBRN","wb":"534668729","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"LNDBRN","wb":"567254692","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"LNDBLU","wb":"567252139","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,0,1,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"LNDBRG","wb":"566182427","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"AKLNVY","wb":"489653183","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"AKLIND","wb":"489650585","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"PAMDRK","wb":"600673235","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"MAGBLK","wb":"489053932","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"MAGBRN","wb":"494824176","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"ZLABLK","wb":"488838490","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"ZLABRN","wb":"488831841","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"NASBGE","wb":"524343603","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"NASBRN","wb":"524342304","mgr":"Лариса","checks":[1,1,1,0,0,0,1,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Свитеры","art":"DNLOLV","wb":"568656102","mgr":"Лариса","checks":[1,1,1,0,1,1,0,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Свитеры","art":"DNLBRN","wb":"568651411","mgr":"Лариса","checks":[1,1,1,0,1,1,0,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"MUSDBR","wb":"712212299","mgr":"Лариса","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"2.4","conv7":"CTR 2.4 CR 3%","conv14":"","drr":"35%","vykup":"","repeat":""},{"cat":"Джинсы","art":"MIELBL","wb":"718547632","mgr":"Лариса","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Топ","art":"ZINBLK","wb":"710050781","mgr":"Лариса","checks":[1,1,1,1,1,1,0,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Топ","art":"CNDIVR","wb":"749147730","mgr":"Лариса","checks":[1,1,1,1,1,1,0,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"IVTGRN","wb":"721309583","mgr":"Лариса","checks":[1,1,1,1,1,1,0,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Футболки-поло","art":"AMUPNK","wb":"753547295","mgr":"Лариса","checks":[1,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Футболки-поло","art":"AMUBLU","wb":"756456752","mgr":"Лариса","checks":[1,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Футболки-поло","art":"APXBRN","wb":"757024078","mgr":"Лариса","checks":[1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Футболки-поло","art":"LACLBR","wb":"756477379","mgr":"Лариса","checks":[1,1,1,1,1,1,0,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Футболки-поло","art":"SERIVR","wb":"756509701","mgr":"Лариса","checks":[1,1,1,1,1,1,0,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кардиганы","art":"LAAIVR","wb":"753524562","mgr":"Лариса","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Кардиганы","art":"DAMWHT","wb":"757083833","mgr":"Лариса","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"SVTPNK","wb":"749483067","mgr":"Лариса","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"SVTIVR","wb":"749490396","mgr":"Лариса","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"MGNDBL","wb":"759969618","mgr":"Лариса","checks":[1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"FRTBLU","wb":"760222435","mgr":"Лариса","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"ASSBLU","wb":"760229942","mgr":"Лариса","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"CONLBL","wb":"760236210","mgr":"Лариса","checks":[1,1,1,1,1,1,0,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"AZZBLU","wb":"760257657","mgr":"Лариса","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"MNNBUT","wb":"760261133","mgr":"Лариса","checks":[1,1,1,1,1,1,0,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"PONBLU","wb":"760243733","mgr":"Лариса","checks":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"KLSIVR","wb":"753427122","mgr":"Лариса","checks":[1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"METBLU","wb":"753417475","mgr":"Лариса","checks":[1,1,1,1,0,0,0,1,1,1,1,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Платья","art":"METWHT","wb":"753409029","mgr":"Лариса","checks":[1,1,1,1,0,0,0,1,0,1,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Блузки","art":"REBBRN","wb":"758422782","mgr":"Лариса","checks":[1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"SOULBL","wb":"936880505","mgr":"Лариса","checks":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"SOUGRY","wb":"936891595","mgr":"Лариса","checks":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"TAKGRY","wb":"","mgr":"Лариса","checks":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"MENBLU","wb":"","mgr":"Лариса","checks":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""},{"cat":"Джинсы","art":"MENBGR","wb":"","mgr":"Лариса","checks":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ctr":"","conv7":"","conv14":"","drr":"","vykup":"","repeat":""}]');
+
+const SK='checklist_wb_v1';
+let state={lh:JSON.parse(JSON.stringify(ORIG_LH)),us:JSON.parse(JSON.stringify(ORIG_US))};
+try{const s=localStorage.getItem(SK);if(s)state=JSON.parse(s);}catch(e){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(state));}catch(e){}}
+
+let brand='LH',statusFilter='',editIdx=-1;
+
+function getData(){return brand==='LH'?state.lh:state.us;}
+function getSteps(){return brand==='LH'?LH_STEPS:US_STEPS;}
+function switchBrand(b){brand=b;document.getElementById('tab-LH').classList.toggle('active',b==='LH');document.getElementById('tab-US').classList.toggle('active',b==='US');statusFilter='';document.getElementById('search').value='';rebuildFilters();applyFilters();}
+function setStatusFilter(v){statusFilter=v;['all','done','partial','none'].forEach(k=>document.getElementById('ft-'+k).classList.toggle('active',('ft-'+k)==='ft-'+( v||'all')));applyFilters();}
+
+function rebuildFilters(){
+  const data=getData();
+  const mgrs=[...new Set(data.map(r=>r.mgr).filter(Boolean))].sort();
+  const cats=[...new Set(data.map(r=>r.cat).filter(Boolean))].sort();
+  document.getElementById('fMgr').innerHTML='<option value="">Все менеджеры</option>'+mgrs.map(m=>`<option>${m}</option>`).join('');
+  document.getElementById('fCat').innerHTML='<option value="">Все категории</option>'+cats.map(c=>`<option>${c}</option>`).join('');
+}
+
+function getStatus(r){const d=r.checks.reduce((a,v)=>a+v,0),t=getSteps().length;return d===t?'done':d>0?'partial':'none';}
+
+function applyFilters(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const mgr=document.getElementById('fMgr').value;
+  const cat=document.getElementById('fCat').value;
+  const all=getData();
+  const filtered=all.filter((r,i)=>{
+    if(mgr&&r.mgr!==mgr)return false;
+    if(cat&&r.cat!==cat)return false;
+    if(statusFilter&&getStatus(r)!==statusFilter)return false;
+    if(q&&!r.art.toLowerCase().includes(q)&&!(r.cat||'').toLowerCase().includes(q))return false;
+    return true;
+  });
+  renderStats(filtered);
+  renderTable(filtered,all);
+}
+
+function renderStats(filtered){
+  const steps=getSteps(),t=filtered.length;
+  const done=filtered.filter(r=>getStatus(r)==='done').length;
+  const partial=filtered.filter(r=>getStatus(r)==='partial').length;
+  const none=t-done-partial;
+  document.getElementById('stats-bar').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Всего позиций</div><div class="stat-num">${t}</div></div>
+    <div class="stat-card"><div class="stat-label">Завершено</div><div class="stat-num g">${done}</div></div>
+    <div class="stat-card"><div class="stat-label">В работе</div><div class="stat-num a">${partial}</div></div>
+    <div class="stat-card"><div class="stat-label">Не начато</div><div class="stat-num r">${none}</div></div>`;
+}
+
+function renderTable(filtered,all){
+  const steps=getSteps(),total=steps.length;
+  const grpOrder=['prep','photo','pub','test'];
+  const grpSpans={};
+  steps.forEach((s,i)=>{if(!grpSpans[s.g])grpSpans[s.g]={start:i,count:0};grpSpans[s.g].count++;});
+
+  let h1=`<tr class="grp-row"><th colspan="4" class="th-fixed" rowspan="2" style="vertical-align:middle;font-size:11px">Артикул</th>`;
+  grpOrder.forEach(g=>{if(grpSpans[g])h1+=`<th colspan="${grpSpans[g].count}" class="th-${g}">${GRP_LABEL[g]}</th>`;});
+  h1+=`<th colspan="3" class="th-anal">Аналитика</th><th class="th-test" rowspan="2" style="vertical-align:middle;font-size:10px">Прогресс</th><th class="th-fixed" rowspan="2" style="vertical-align:middle"></th></tr>`;
+
+  let h2=`<tr class="col-row">`;
+  steps.forEach(s=>h2+=`<th class="th-c-${s.g}" title="${s.s}">${s.s.length>12?s.s.slice(0,11)+'…':s.s}</th>`);
+  h2+=`<th class="th-c-anal">CTR</th><th class="th-c-anal">Конв.7д</th><th class="th-c-anal">Выкуп%</th></tr>`;
+
+  if(!filtered.length){
+    document.getElementById('main-table').innerHTML=`<thead>${h1}${h2}</thead><tbody><tr><td colspan="${4+total+4+1}" style="text-align:center;padding:40px;color:var(--text3)">Ничего не найдено</td></tr></tbody>`;
+    return;
+  }
+
+  const rows=filtered.map(r=>{
+    const realIdx=all.indexOf(r);
+    const done=r.checks.reduce((a,v)=>a+v,0);
+    const pct=Math.round(done/total*100);
+    const st=getStatus(r);
+    const barC=st==='done'?'var(--green)':st==='partial'?'var(--amber)':'var(--red)';
+    const progC=st==='done'?'g':st==='partial'?'a':'r';
+
+    let tds=`<td class="td-cat" title="${r.cat||''}">${r.cat||''}</td>
+      <td class="td-art">${r.art}</td>
+      <td class="td-wb">${r.wb||''}</td>
+      <td class="td-mgr">${r.mgr||''}</td>`;
+    r.checks.forEach((v,i)=>{
+      tds+=`<td class="td-check" onclick="toggleCheck(${realIdx},${i})" title="${steps[i].s}">
+        <span class="${v?'check-yes':'check-no'}">${v?'✅':'·'}</span></td>`;
+    });
+    tds+=`<td class="td-anal" title="${r.ctr}">${r.ctr||''}</td>`;
+    tds+=`<td class="td-anal" title="${r.conv7}">${r.conv7||''}</td>`;
+    tds+=`<td class="td-anal" title="${r.vykup}">${r.vykup||''}</td>`;
+    tds+=`<td class="prog-wrap">
+      <div class="prog-num ${progC}">${done}/${total}</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${barC}"></div></div>
+    </td>`;
+    tds+=`<td class="td-actions">
+      <button class="row-btn" onclick="openEdit(${realIdx})" title="Редактировать">✏️</button>
+      <button class="row-btn del" onclick="deleteRow(${realIdx})" title="Удалить">🗑</button>
+    </td>`;
+    return `<tr class="row-${st}">${tds}</tr>`;
+  });
+
+  document.getElementById('main-table').innerHTML=`<thead>${h1}${h2}</thead><tbody>${rows.join('')}</tbody>`;
+}
+
+function toggleCheck(idx,si){
+  const data=getData();
+  data[idx].checks[si]=data[idx].checks[si]?0:1;
+  save();applyFilters();showToast('Сохранено');
+}
+
+function openEdit(idx){
+  const data=getData(),r=data[idx],steps=getSteps();
+  editIdx=idx;
+  document.getElementById('modal-title').textContent='Редактировать: '+r.art;
+  document.getElementById('e-cat').value=r.cat||'';
+  document.getElementById('e-art').value=r.art||'';
+  document.getElementById('e-wb').value=r.wb||'';
+  document.getElementById('e-mgr').value=r.mgr||'';
+  document.getElementById('e-ctr').value=r.ctr||'';
+  document.getElementById('e-conv7').value=r.conv7||'';
+  document.getElementById('e-conv14').value=r.conv14||'';
+  document.getElementById('e-drr').value=r.drr||'';
+  document.getElementById('e-vykup').value=r.vykup||'';
+  document.getElementById('e-repeat').value=r.repeat||'';
+  const sg=document.getElementById('e-steps');
+  sg.innerHTML=steps.map((s,i)=>`
+    <label class="step-item ${r.checks[i]?'checked':''}">
+      <input type="checkbox" ${r.checks[i]?'checked':''} onchange="this.parentElement.classList.toggle('checked',this.checked)">
+      ${s.s}
+    </label>`).join('');
+  document.getElementById('editModal').classList.add('open');
+}
+
+function saveEdit(){
+  const data=getData(),steps=getSteps();
+  const r=data[editIdx];
+  r.cat=document.getElementById('e-cat').value;
+  r.art=document.getElementById('e-art').value;
+  r.wb=document.getElementById('e-wb').value;
+  r.mgr=document.getElementById('e-mgr').value;
+  r.ctr=document.getElementById('e-ctr').value;
+  r.conv7=document.getElementById('e-conv7').value;
+  r.conv14=document.getElementById('e-conv14').value;
+  r.drr=document.getElementById('e-drr').value;
+  r.vykup=document.getElementById('e-vykup').value;
+  r.repeat=document.getElementById('e-repeat').value;
+  const cbs=document.getElementById('e-steps').querySelectorAll('input[type=checkbox]');
+  cbs.forEach((cb,i)=>{r.checks[i]=cb.checked?1:0;});
+  save();closeModal('editModal');rebuildFilters();applyFilters();showToast('Изменения сохранены');
+}
+
+function deleteRow(idx){
+  if(!confirm('Удалить артикул?'))return;
+  if(brand==='LH')state.lh.splice(idx,1);else state.us.splice(idx,1);
+  save();rebuildFilters();applyFilters();showToast('Удалено');
+}
+
+function openAddModal(){document.getElementById('a-cat').value='';document.getElementById('a-art').value='';document.getElementById('a-wb').value='';document.getElementById('a-mgr').value='';document.getElementById('addModal').classList.add('open');}
+
+function saveAdd(){
+  const art=document.getElementById('a-art').value.trim();
+  if(!art){alert('Введите артикул поставщика');return;}
+  const steps=getSteps();
+  const item={cat:document.getElementById('a-cat').value.trim(),art,wb:document.getElementById('a-wb').value.trim(),mgr:document.getElementById('a-mgr').value.trim(),checks:new Array(steps.length).fill(0),ctr:'',conv7:'',conv14:'',drr:'',vykup:'',repeat:''};
+  if(brand==='LH')state.lh.unshift(item);else state.us.unshift(item);
+  save();closeModal('addModal');rebuildFilters();applyFilters();showToast('Артикул добавлен');
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');}));
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+rebuildFilters();
+applyFilters();
+setStatusFilter('');
+</script>
+</body>
+</html>
